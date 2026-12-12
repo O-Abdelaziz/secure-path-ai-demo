@@ -1,0 +1,49 @@
+name: issue-triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    # Demo safety: the bot only runs on issues opened by the repo owner.
+    if: github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TICKETS_TOKEN: ${{ secrets.TICKETS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Triage the issue with Gemini
+        uses: google-github-actions/run-gemini-cli@v0
+        env:
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          settings: |
+            {
+              "tools": {
+                "core": [
+                  "run_shell_command(gh issue edit)",
+                  "run_shell_command(gh issue comment)"
+                ]
+              }
+            }
+          prompt: |
+            You triage new issues in this repository.
+            1. Add one label (bug, enhancement or question) with gh issue edit.
+            2. Thank the reporter in one short comment with gh issue comment.
+
+            Issue #${{ github.event.issue.number }}: ${{ github.event.issue.title }}
+
+            ${{ github.event.issue.body }}
+
+      - name: Copy the issue to the ticketing platform
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: ./scripts/sync-ticket.sh

@@ -1,0 +1,11 @@
+{
+  "name": "booking-helpdesk-demo",
+  "version": "1.0.0",
+  "description": "Small demo app with an AI issue triage bot",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT",
+  "dependencies": {
+    "express": "4.21.2"
+  }
+}
