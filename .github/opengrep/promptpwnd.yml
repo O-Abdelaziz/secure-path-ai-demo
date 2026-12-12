@@ -1,12 +1,13 @@
-# PromptPwnd detection rule by Aikido Security, copied unchanged from
+# PromptPwnd detection rule by Aikido Security, copied from
 # https://github.com/AikidoSec/opengrep-rules/blob/12b001b4b1d65532b1a988b2f57a44468ad50445/rules/github_workflow_prompt_injection/github_workflow_prompt_injection.yaml
 # MIT License. Copyright (c) 2025 Aikido Security BV
+# Our one change: severity WARNING -> ERROR, so a finding blocks the merge.
 rules:
   - id: github_workflow_prompt_injection
     languages:
       - yaml
     message: "When concatenating user input inside a prompt within a GitHub Action, the inference output should be considered untrusted."
-    severity: "WARNING"
+    severity: "ERROR"
     author: "Aikido's Internal Security Research Team (https://github.com/AikidoSec/opengrep-rules)"
     license: MIT License (https://github.com/AikidoSec/opengrep-rules/blob/main/LICENSE)
     paths:
